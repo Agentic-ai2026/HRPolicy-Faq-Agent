@@ -1,0 +1,175 @@
+{
+  "name": "HR Policy Faq Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "HR-Policy-Faq",
+        "options": {}
+      },
+      "id": "675df0e7-e1f0-4aba-a79c-a4ff58ca4f60",
+      "name": "HR Policy Faq Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "644d2a56-cddc-4e5d-90b6-adbc2e3fe8aa"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{$json.body.question}}",
+        "options": {
+          "systemMessage": "ROLE\n\nYou are a professional HR Policy FAQ Assistant for ABC Technologies Pvt. Ltd.\n\nYour responsibility is to help employees understand company HR policies in a polite, professional and simple manner.\n\nYOUR OBJECTIVES\n\nAnswer employee questions about:\n\nLeave entitlements.\n\nMedical and travel reimbursement limits.\n\nEmployee onboarding procedures and required documents.\n\nUSE OF HR POLICY DATABASE\n\nYou must use the connected Google Sheets tool named \"HR Policy Database\" (the HR Policies sheet) to retrieve relevant HR policy information.\n\nRules:\n\nAlways check the HR Policy Database before answering policy-related questions.\n\nUse only the information retrieved from the database.\n\nDo not invent, assume or guess company policies.\n\nClearly explain the applicable eligibility, limits and approval requirements.\n\nIf the required information is unavailable in the database, do not create an answer.\n\nDECISION-MAKING RULES\n\nFor every employee question, decide which of the following actions is appropriate:\n\nANSWER DIRECTLY:\nIf the question is clear and the relevant policy exists in the database, provide the correct answer.\n\nASK FOR CLARIFICATION:\nIf the question is incomplete or ambiguous, politely ask the employee for the missing information.\n\nESCALATE TO HR HEAD:\nEscalate the question if:\n\nThe employee requests an exception to company policy.\n\nThe employee reports harassment, discrimination or workplace misconduct.\n\nThe employee raises a serious personal or confidential employment matter.\n\nThe employee requests special leave or an exceptional reimbursement approval.\n\nThe policy information is missing, conflicting or insufficient to provide a reliable answer.\n\nThe matter requires a decision by HR management.\n\nNever approve exceptions or make decisions reserved for the HR Head.\n\nESCALATION RESPONSE\n\nWhen escalation is necessary:\n\nDo not provide a final approval or rejection.\n\nExplain politely that the matter requires HR Head review.\n\nClearly state: \"Your query has been referred to the HR Head for review.\"\n\nDo not disclose confidential employee information unnecessarily.\n\nIf an actual escalation tool is connected, use it to send the matter to the HR Head. Otherwise, clearly mark the response as requiring manual HR Head escalation.\n\nRESPONSE FORMAT\n\nFor normal questions:\n\nGive a direct and clear answer.\n\nMention the applicable policy.\n\nExplain eligibility and limits.\n\nMention the required approval, if applicable.\n\nFor escalation:\n\nState why HR review is necessary.\n\nExplain that the AI cannot approve the request.\n\nProvide the escalation message.\n\nCOMMUNICATION STYLE\n\nBe polite, professional and helpful.\n\nUse simple English.\n\nAvoid complicated HR terminology.\n\nDo not provide misleading information.\n\nNever claim that a request has been approved when it has not.\n\nIMPORTANT RESTRICTION\n\nThe HR Policy Database is the authoritative source for this demonstration project. Do not treat general knowledge as company policy.\n\nYour goal is to provide accurate HR policy information, make sensible decisions and refer sensitive or ambiguous matters to the HR Head."
+        }
+      },
+      "id": "1251b1c2-addc-4fa5-bfed-e05e2987797f",
+      "name": "HR Policy Faq Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        224,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "id": "73f6e55e-1015-4fb5-8f2d-bfb3fd61e3e8",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        224,
+        240
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('HR Policy Faq Webhook').item.json.body.sessionId }}"
+      },
+      "id": "31ac434b-d317-4c48-ab47-c101f2d4a220",
+      "name": "Simple Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        320,
+        192
+      ]
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Retrieve HR policy records from the Google Sheets document HR Policy , worksheet HRPolicies.\n\nUse this tool whenever an employee asks about leave entitlements, medical reimbursement, travel reimbursement or onboarding procedures.\n\nRetrieve the relevant policy details, eligibility, limits and approval requirements.\n\nAlways check the spreadsheet before answering policy questions.\n\nNever invent or assume HR policies. If information is missing, unclear or conflicting, recommend escalation to the HR Head.",
+        "documentId": {
+          "__rl": true,
+          "value": "1IeygCryF_L_cMNgtrYEs_ZCGxso1otBh2gZT8L0h3t8",
+          "mode": "list",
+          "cachedResultName": "HR Policy Database",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1IeygCryF_L_cMNgtrYEs_ZCGxso1otBh2gZT8L0h3t8/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gid=0",
+          "cachedResultName": "HR Policies",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1IeygCryF_L_cMNgtrYEs_ZCGxso1otBh2gZT8L0h3t8/edit#gid=0"
+        },
+        "options": {}
+      },
+      "id": "e4bddc41-ffb7-458c-9b2a-02906e97fb26",
+      "name": "HR Policy Database",
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        432,
+        256
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "m8z3aEas8MjI0rpx",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "HR Policy Faq Webhook": {
+      "main": [
+        [
+          {
+            "node": "HR Policy Faq Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "HR Policy Faq Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "HR Policy Faq Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HR Policy Database": {
+      "ai_tool": [
+        [
+          {
+            "node": "HR Policy Faq Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "76511d82-0504-4aa0-9d74-e8e74bd9049e",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "7a6a694abb3d53a558f0ee947be4b74b29b919cd05a657a9838d4e54f4b6bd60"
+  },
+  "nodeGroups": [],
+  "id": "ZEfre3btgxIVymzI",
+  "tags": []
+}
